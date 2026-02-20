@@ -1,0 +1,2381 @@
+/* 废墟之主 - 样式表 */
+
+:root {
+    --bg-deep: #1a1410;
+    --bg-main: #2a2018;
+    --bg-panel: #2a2018;
+    --bg-card: #3d3225;
+    --bg-hover: #4a3d2e;
+    --text-primary: #e8dcc8;
+    --text-secondary: #a89880;
+    --text-dim: #6d5f50;
+    --accent-gold: #c9a84c;
+    --accent-red: #b84a3c;
+    --accent-green: #5a8a4a;
+    --accent-blue: #4a6a8a;
+    --border-gold: rgba(201, 168, 76, 0.4);
+    --tile-size: 80px;
+    --faction-military: #b84a3c;
+    --faction-civil: #5a8a4a;
+    --faction-trade: #c9a84c;
+    --faction-religion: #8a4a8a;
+    --faction-neutral: #4a6a8a;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+    font-family: 'Noto Sans SC', sans-serif;
+    background: var(--bg-deep);
+    color: var(--text-primary);
+    min-height: 100vh;
+    overflow: hidden;
+}
+
+/* 背景氛围 */
+.game-background {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at center, #2a2018 0%, #1a1410 100%);
+    z-index: -3;
+}
+
+.vignette {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    box-shadow: inset 0 0 200px rgba(0,0,0,0.9);
+    pointer-events: none;
+    z-index: 1000;
+}
+
+/* 灰尘粒子 */
+.dust-particle {
+    position: fixed;
+    width: 3px; height: 3px;
+    background: rgba(201, 168, 76, 0.2);
+    border-radius: 50%;
+    animation: dustFloat 20s infinite linear;
+    pointer-events: none;
+    z-index: -1;
+}
+
+@keyframes dustFloat {
+    0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+    10% { opacity: 0.3; }
+    90% { opacity: 0.3; }
+    100% { transform: translateY(-100px) translateX(100px); opacity: 0; }
+}
+
+/* 开场画面 */
+#start-screen {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: #0a0806;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    transition: opacity 1.5s;
+}
+
+#start-screen.hidden { opacity: 0; pointer-events: none; }
+
+.title-chinese {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 84px;
+    color: var(--accent-gold);
+    text-shadow: 0 0 60px rgba(201, 168, 76, 0.5);
+    opacity: 0;
+    animation: titleIn 2.5s ease-out forwards;
+    letter-spacing: 20px;
+}
+
+@keyframes titleIn {
+    0% { filter: blur(20px); opacity: 0; transform: scale(0.9); }
+    100% { filter: blur(0); opacity: 1; transform: scale(1); }
+}
+
+.title-english {
+    font-family: 'Cinzel', serif;
+    font-size: 20px;
+    color: var(--text-secondary);
+    letter-spacing: 12px;
+    margin-top: 15px;
+    opacity: 0;
+    animation: fadeIn 1.5s 1s forwards;
+}
+
+.start-buttons {
+    display: flex;
+    gap: 25px;
+    margin-top: 60px;
+    opacity: 0;
+    animation: fadeIn 1s 2s forwards;
+}
+
+@keyframes fadeIn { to { opacity: 1; } }
+
+.start-btn {
+    padding: 14px 45px;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 16px;
+    background: transparent;
+    color: var(--text-primary);
+    border: 2px solid var(--accent-gold);
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.start-btn:hover {
+    background: var(--accent-gold);
+    color: var(--bg-deep);
+    box-shadow: 0 0 25px rgba(201, 168, 76, 0.4);
+}
+
+/* 开场叙述 */
+#intro-screen {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(10, 8, 6, 0.97);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 1500;
+    padding: 40px;
+}
+
+#intro-screen.visible { display: flex; }
+
+.intro-text {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 20px;
+    line-height: 2.2;
+    text-align: center;
+    max-width: 600px;
+    color: var(--text-primary);
+}
+
+.intro-text p {
+    opacity: 0;
+    margin-bottom: 25px;
+    animation: fadeInLine 1s forwards;
+}
+
+@keyframes fadeInLine { to { opacity: 1; } }
+
+.intro-start-btn {
+    margin-top: 50px;
+    padding: 16px 55px;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 18px;
+    background: var(--accent-gold);
+    color: var(--bg-deep);
+    border: none;
+    cursor: pointer;
+    opacity: 0;
+    animation: fadeIn 1s 7s forwards;
+}
+
+/* 主游戏界面 */
+#game-container {
+    display: none;
+    flex-direction: column;
+    height: 100vh;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+#game-container.visible { display: flex; }
+
+/* 顶栏 */
+#top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+    background: var(--bg-main);
+    border-bottom: 1px solid var(--border-gold);
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.game-title h1 {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 18px;
+    color: var(--accent-gold);
+}
+
+.round-display {
+    font-family: 'Cinzel', serif;
+    font-size: 12px;
+    color: var(--text-secondary);
+    padding: 3px 8px;
+    border: 1px solid var(--border-gold);
+    margin-left: 10px;
+}
+
+.resources-compact {
+    display: flex;
+    gap: 12px;
+    flex: 1;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+
+.res-item {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.res-item span {
+    color: var(--text-primary);
+    font-weight: bold;
+    margin-left: 4px;
+    min-width: 30px;
+    display: inline-block;
+}
+
+/* 资源tooltip */
+.res-item {
+    position: relative;
+    cursor: help;
+}
+
+.res-tooltip {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #2a2218;
+    border: 1px solid var(--accent-gold);
+    color: white;
+    font-size: 12px;
+    padding: 10px 14px;
+    border-radius: 6px;
+    white-space: nowrap;
+    max-width: 280px;
+    white-space: normal;
+    line-height: 1.5;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s, visibility 0.2s;
+    z-index: 1000;
+    margin-bottom: 8px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+}
+
+/* tooltip小三角 */
+.res-tooltip::after {
+    content: '';
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    border: 6px solid transparent;
+    border-top-color: var(--accent-gold);
+}
+
+.res-item:hover .res-tooltip {
+    opacity: 1;
+    visibility: visible;
+}
+
+.top-actions { display: flex; gap: 6px; }
+
+.action-btn {
+    padding: 5px 12px;
+    font-size: 11px;
+    background: var(--bg-card);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-gold);
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.action-btn:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+/* 资源条 */
+#resource-bar {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    padding: 10px 20px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border-gold);
+    flex-wrap: wrap;
+}
+
+.resource-card {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    background: var(--bg-card);
+    border-radius: 6px;
+    border: 1px solid var(--border-gold);
+    min-width: 95px;
+    position: relative;
+}
+
+.resource-label {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.resource-value {
+    font-family: 'Source Code Pro', monospace;
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--accent-gold);
+    transition: all 0.3s;
+}
+
+.resource-change {
+    position: absolute;
+    top: -20px;
+    right: 5px;
+    font-size: 12px;
+    font-weight: bold;
+    animation: resourceFloat 1.5s forwards;
+    pointer-events: none;
+}
+
+.resource-change.positive { color: var(--accent-green); }
+.resource-change.negative { color: var(--accent-red); }
+
+@keyframes resourceFloat {
+    0% { transform: translateY(0); opacity: 1; }
+    100% { transform: translateY(-20px); opacity: 0; }
+}
+
+.resource-card.warning {
+    border-color: var(--accent-red);
+    animation: warningPulse 1s infinite;
+}
+
+@keyframes warningPulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+/* 隐性指标进度条 */
+.metric-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 12px;
+    background: var(--bg-card);
+    border-radius: 6px;
+    border: 1px solid var(--border-gold);
+    min-width: 110px;
+}
+
+.metric-track {
+    width: 50px;
+    height: 6px;
+    background: var(--bg-deep);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.metric-fill {
+    height: 100%;
+    transition: width 0.5s;
+}
+
+.metric-fill.morale { background: var(--accent-green); }
+.metric-fill.stability { background: var(--accent-blue); }
+.metric-fill.prestige { background: var(--accent-gold); }
+
+/* 主区域 */
+#main-area {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+/* 左侧地图 65% */
+#map-panel {
+    width: 65%;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-main);
+    position: relative;
+    overflow: hidden;
+}
+
+.map-header {
+    padding: 12px 20px;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 14px;
+    color: var(--accent-gold);
+    border-bottom: 1px solid var(--border-gold);
+    background: var(--bg-panel);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.map-header button {
+    background: none;
+    border: 1px solid var(--accent-gold);
+    color: var(--accent-gold);
+    padding: 4px 12px;
+    font-size: 12px;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.map-header button:hover {
+    background: var(--accent-gold);
+    color: var(--bg-deep);
+}
+
+.map-container {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: auto;
+    cursor: grab;
+    /* 纯黑色背景，与迷雾融为一体 */
+    background: #0a0805;
+}
+
+/* 地图暗角 - 已移除 */
+.map-container::after {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 10;
+}
+
+#game-map {
+    position: relative;
+    z-index: 1;
+}
+
+.map-mist-layer {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: radial-gradient(ellipse at center, transparent 40%, var(--bg-deep) 100%);
+    pointer-events: none;
+    z-index: 15;
+}
+
+/* 六边形地图 */
+#game-map {
+    position: relative;
+    z-index: 5;
+    padding: 20px;
+}
+
+/* 六边形格子 */
+.hex {
+    width: 120px;
+    height: 138px;
+    position: relative;
+    margin: -16px 2px;
+    cursor: pointer;
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    -webkit-clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    border: 1px solid rgba(100, 100, 100, 0.5);
+    background-color: #0a0805;
+}
+
+.hex:hover {
+    border-color: rgba(201, 168, 76, 0.6);
+    box-shadow: 0 0 10px rgba(201, 168, 76, 0.3);
+}
+
+.hex::before {
+    content: '';
+    position: absolute;
+    top: 2px; left: 2px; right: 2px; bottom: 2px;
+    background: inherit;
+    clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    -webkit-clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+    z-index: -1;
+}
+
+/* 奇偶行错开 */
+.hex-row {
+    display: flex;
+    margin-left: 62px;
+}
+
+.hex-row:nth-child(even) {
+    margin-left: 0;
+}
+
+/* 迷雾格子 - 全黑 */
+.hex.fog {
+    background: #000 !important;
+    cursor: default;
+    border: none !important;
+    box-shadow: none !important;
+}
+
+.hex.fog:hover {
+    background: #000 !important;
+}
+
+/* 探索后的空地 */
+.hex.explored {
+    position: relative;
+}
+
+/* 迷雾消散动画 */
+@keyframes fogFadeIn {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+}
+
+.hex.explored.just-revealed {
+    animation: fogFadeIn 0.8s ease-out forwards;
+}
+
+/* 地形格子 */
+.hex.explored[data-terrain="mountain"] {
+    position: relative;
+}
+
+.terrain-mountain {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 0; height: 0;
+    border-left: 30px solid transparent;
+    border-right: 30px solid transparent;
+    border-bottom: 50px solid #4a4a4a;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+}
+
+.terrain-label {
+    position: absolute;
+    bottom: 15%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 12px;
+    color: rgba(255,255,255,0.7);
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    z-index: 2;
+}
+
+.terrain-blocked {
+    cursor: not-allowed;
+}
+
+/* 河流流动动画 */
+@keyframes riverFlow {
+    0%, 100% { background-position: 0% 0%; }
+    50% { background-position: 10% 5%; }
+}
+
+.hex.explored[data-terrain="river"] {
+    animation: riverFlow 3s ease-in-out infinite;
+}
+
+/* 森林 */
+.terrain-forest {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 40px;
+    filter: brightness(0.6);
+}
+
+.terrain-action {
+    position: absolute;
+    top: 20%;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 10px;
+    color: var(--accent-green);
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+    z-index: 2;
+}
+
+.hex.terrain-choppable {
+    cursor: pointer;
+}
+
+.hex.terrain-choppable:hover {
+    box-shadow: 0 0 15px rgba(90, 138, 74, 0.5);
+}
+
+/* 建筑格子 */
+.hex.building {
+    flex-direction: column;
+    gap: 3px;
+    z-index: 2;
+    background-color: #4a3d2e !important;
+}
+
+.hex.building .building-overlay {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+}
+
+.hex.building .building-name {
+    font-size: 12px;
+    font-weight: bold;
+    color: #fff;
+    text-align: center;
+    z-index: 2;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.9), 0 0 10px rgba(0,0,0,0.5);
+}
+
+.hex.building .building-level {
+    font-size: 10px;
+    color: #ccc;
+    z-index: 2;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.8);
+}
+
+.hex.building .building-output {
+    display: none;
+}
+
+/* 派系边框发光 - 稍亮的金色边框 */
+.hex.building[data-faction="military"] { box-shadow: inset 0 0 15px var(--faction-military), 0 0 8px var(--faction-military) !important; border: 2px solid rgba(201, 168, 76, 0.3); }
+.hex.building[data-faction="civil"] { box-shadow: inset 0 0 15px var(--faction-civil), 0 0 8px var(--faction-civil) !important; border: 2px solid rgba(201, 168, 76, 0.3); }
+.hex.building[data-faction="trade"] { box-shadow: inset 0 0 15px var(--faction-trade), 0 0 8px var(--faction-trade) !important; border: 2px solid rgba(201, 168, 76, 0.3); }
+.hex.building[data-faction="religion"] { box-shadow: inset 0 0 15px var(--faction-religion), 0 0 8px var(--faction-religion) !important; border: 2px solid rgba(201, 168, 76, 0.3); }
+.hex.building[data-faction="default"] { box-shadow: inset 0 0 15px var(--accent-gold), 0 0 8px var(--accent-gold) !important; border: 2px solid rgba(201, 168, 76, 0.3); }
+
+/* 营地加强发光 */
+.hex.building.camp-glow {
+    box-shadow: inset 0 0 20px var(--accent-gold), 0 0 25px var(--accent-gold), 0 0 40px rgba(201, 168, 76, 0.5) !important;
+    border: 3px solid var(--accent-gold);
+    animation: campPulse 2s ease-in-out infinite;
+}
+
+@keyframes campPulse {
+    0%, 100% { box-shadow: inset 0 0 20px var(--accent-gold), 0 0 25px var(--accent-gold), 0 0 40px rgba(201, 168, 76, 0.5) !important; }
+    50% { box-shadow: inset 0 0 25px var(--accent-gold), 0 0 30px var(--accent-gold), 0 0 50px rgba(201, 168, 76, 0.7) !important; }
+}
+
+/* 可建造提示 */
+.hex.can-build:hover {
+    box-shadow: 0 0 20px rgba(201, 168, 76, 0.6);
+    transform: scale(1.05);
+    z-index: 20;
+}
+
+.hex.can-build::after {
+    content: '+';
+    font-size: 24px;
+    color: var(--accent-gold);
+    opacity: 0;
+    transition: opacity 0.2s;
+    position: absolute;
+    z-index: 10;
+}
+
+.hex.can-build:hover::after {
+    opacity: 1;
+}
+
+/* 建造动画 */
+@keyframes buildFlash {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.8); }
+}
+
+@keyframes buildFlashWhite {
+    0% { filter: brightness(1); }
+    25% { filter: brightness(2) sepia(1) saturate(5); }
+    50% { filter: brightness(1.5); }
+    75% { filter: brightness(1.8); }
+    100% { filter: brightness(1); }
+}
+
+.hex.just-built {
+    animation: buildFlashWhite 0.5s ease-out;
+}
+
+/* 迷雾消散动画 */
+@keyframes fogFade {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+}
+
+.hex.fog-clearing {
+    animation: fogFade 0.5s ease-out forwards;
+}
+
+/* 右侧面板 */
+#right-panel {
+    width: 35%;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-main);
+    border-left: none;
+    padding: 20px;
+    line-height: 1.8;
+}
+
+/* 选中格子高亮 - 已移除 */
+
+/* Tab页 */
+#panel-tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border-gold);
+    background: var(--bg-panel);
+}
+
+.tab-btn {
+    flex: 1;
+    padding: 10px 6px;
+    font-size: 12px;
+    background: var(--bg-dark);
+    color: var(--text-secondary);
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.tab-btn:hover { background: var(--bg-hover); }
+
+.tab-btn.active {
+    background: var(--bg-main);
+    color: var(--accent-gold);
+    border-bottom: 2px solid var(--accent-gold);
+}
+
+.tab-btn.locked {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.tab-content {
+    display: none;
+    flex: 1;
+    overflow: hidden;
+}
+
+.tab-content.active { display: flex; flex-direction: column; }
+
+.event-content {
+    flex: 1;
+    padding: 20px;
+    overflow-y: auto;
+    font-family: 'Noto Serif SC', serif;
+    line-height: 1.9;
+    font-size: 14px;
+}
+
+.event-text { margin-bottom: 15px; padding: 8px 12px; border-left: 3px solid #666; background: rgba(0,0,0,0.2); }
+.event-text.urgent { color: var(--accent-red); border-left-color: var(--accent-red); }
+.event-text.player { border-left-color: #666; }
+.event-text.system { border-left-color: var(--accent-gold); color: var(--accent-gold); }
+
+/* AI日志样式 */
+.event-log.ai-log {
+    border-left: 3px solid var(--accent-gold);
+    background: rgba(201, 168, 76, 0.05);
+}
+
+.event-log.ai-log .event-log-text {
+    font-style: italic;
+    color: var(--text-primary);
+    line-height: 1.8;
+}
+
+/* 智者面板 - 全高度对话区域 */
+.wiseman-panel {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-panel);
+    min-height: 0;
+}
+
+/* 智者头部 */
+.wiseman-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    background: rgba(0,0,0,0.3);
+    border-bottom: 1px solid var(--border-gold);
+}
+
+.wiseman-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background-size: cover;
+    background-position: center;
+    border: 3px solid var(--accent-gold);
+    flex-shrink: 0;
+}
+
+.wiseman-name {
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--accent-gold);
+}
+
+.ai-advisor-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+    font-size: 13px;
+    min-height: 0;
+}
+
+.ai-advisor-message {
+    margin-bottom: 6px;
+    padding: 6px 10px;
+    border-radius: 8px;
+    line-height: 1.5;
+}
+
+.ai-advisor-message.player {
+    background: rgba(201, 168, 76, 0.2);
+    color: var(--text-secondary);
+    text-align: right;
+}
+
+.ai-advisor-message.advisor {
+    background: rgba(90, 138, 74, 0.2);
+    color: var(--text-primary);
+}
+
+.ai-advisor-input {
+    display: flex;
+    gap: 8px;
+    padding: 8px 12px;
+    border-top: 1px solid rgba(201, 168, 76, 0.2);
+}
+
+.ai-advisor-input input {
+    flex: 1;
+    padding: 8px 12px;
+    background: var(--bg-card);
+    border: 1px solid var(--border-gold);
+    border-radius: 20px;
+    color: var(--text-primary);
+    font-size: 12px;
+    outline: none;
+}
+
+.ai-advisor-input input::placeholder {
+    color: var(--text-dim);
+}
+
+.ai-advisor-input input:focus {
+    border-color: var(--accent-gold);
+}
+
+.ai-advisor-input button {
+    padding: 8px 16px;
+    background: var(--accent-gold);
+    color: var(--bg-deep);
+    border: none;
+    border-radius: 20px;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.ai-advisor-input button:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(201, 168, 76, 0.4);
+}
+
+/* AI废土日志 */
+.event-log {
+    background: rgba(30, 25, 20, 0.6);
+    border-left: 3px solid var(--accent-gold);
+    padding: 15px;
+    margin-bottom: 20px;
+    border-radius: 0 8px 8px 0;
+}
+
+.event-log-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 14px;
+    color: var(--accent-gold);
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(201, 168, 76, 0.3);
+}
+
+.event-log-text {
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--text-primary);
+    min-height: 60px;
+}
+
+/* 打字机效果 */
+.typewriter .char {
+    opacity: 0;
+    animation: typeChar 0.03s forwards;
+}
+
+@keyframes typeChar { to { opacity: 1; } }
+
+/* 决策选项 */
+.decision-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.decision-btn {
+    padding: 12px 16px;
+    font-size: 13px;
+    text-align: left;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border-gold);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.decision-btn:hover {
+    background: var(--bg-hover);
+    border-color: var(--accent-gold);
+    transform: translateX(5px);
+}
+
+.decision-consequence {
+    font-size: 11px;
+    color: var(--text-dim);
+    margin-top: 4px;
+}
+
+/* 建筑列表 */
+#building-tab-content {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.building-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-gold);
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.building-card-info {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.building-card-name {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.building-card-stats {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+.upgrade-btn {
+    padding: 6px 12px;
+    font-size: 11px;
+    background: var(--bg-hover);
+    color: var(--text-primary);
+    border: 1px solid var(--border-gold);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.upgrade-btn:hover:not(:disabled) {
+    background: var(--accent-gold);
+    color: var(--bg-deep);
+}
+
+.upgrade-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* 建筑总览列表 */
+.building-overview-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    background: var(--bg-card);
+    border-radius: 8px;
+    margin-bottom: 8px;
+    border: 1px solid rgba(201, 168, 76, 0.2);
+}
+
+.building-overview-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 6px;
+    background-size: cover;
+    background-position: center;
+    flex-shrink: 0;
+}
+
+.building-overview-info {
+    flex: 1;
+}
+
+.building-overview-name {
+    font-size: 13px;
+    font-weight: bold;
+    color: var(--text-primary);
+}
+
+.building-overview-count {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+/* 大臣列表 */
+#minister-tab-content {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.minister-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-gold);
+    border-radius: 8px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    gap: 12px;
+}
+
+.minister-card:hover { border-color: var(--accent-blue); }
+
+.minister-avatar {
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    background-size: cover;
+    background-position: center;
+    border: 2px solid var(--accent-gold);
+    flex-shrink: 0;
+}
+
+.minister-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.minister-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.minister-name {
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.minister-faction {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    color: white;
+}
+
+.minister-desc {
+    font-size: 12px;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+}
+
+/* 大臣线索 */
+.minister-clues {
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px dashed rgba(255,255,255,0.1);
+}
+
+.clue-item {
+    font-size: 11px;
+    color: #888;
+    font-style: italic;
+    margin-bottom: 4px;
+    line-height: 1.4;
+}
+
+.clue-text {
+    color: #999;
+}
+
+.minister-loyalty {
+    font-size: 11px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.loyalty-bar {
+    flex: 1;
+    height: 6px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 3px;
+    overflow: hidden;
+}
+
+.loyalty-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4a6a3a, #6a9a4a);
+    border-radius: 3px;
+    transition: width 0.3s;
+}
+
+.loyalty-fill.unknown {
+    background: linear-gradient(90deg, #555, #777);
+}
+
+/* 对话界面 */
+.dialogue-panel {
+    background: var(--bg-card);
+    border-radius: 8px;
+    padding: 20px;
+    border: 1px solid var(--accent-blue);
+}
+
+.dialogue-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-gold);
+}
+
+.dialogue-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background-size: cover;
+    background-position: center;
+    border: 3px solid var(--accent-gold);
+    flex-shrink: 0;
+}
+
+.dialogue-name {
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.dialogue-faction {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.dialogue-loyalty {
+    font-size: 12px;
+    color: var(--accent-gold);
+    margin-top: 4px;
+}
+
+.dialogue-text {
+    font-size: 14px;
+    line-height: 1.8;
+    min-height: 60px;
+    padding: 15px;
+    background: rgba(0,0,0,0.2);
+    border-radius: 8px;
+    margin-bottom: 10px;
+}
+
+/* 对话历史 */
+.dialogue-history {
+    max-height: 200px;
+    overflow-y: auto;
+    margin-bottom: 10px;
+    padding: 10px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 6px;
+}
+
+.dialogue-history-item {
+    font-size: 13px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    border-radius: 4px;
+    line-height: 1.6;
+}
+
+.dialogue-history-item.player-q {
+    background: rgba(52, 152, 219, 0.2);
+    border-left: 3px solid #3498db;
+    color: #aed6f1;
+}
+
+.dialogue-history-item.minister-a {
+    background: rgba(155, 89, 182, 0.2);
+    border-left: 3px solid #9b59b6;
+    color: #e8daef;
+}
+
+/* 大臣提问框 */
+.minister-question-box {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 15px;
+}
+
+.minister-question-box input {
+    flex: 1;
+    padding: 10px 12px;
+    background: var(--bg-dark);
+    border: 1px solid var(--border-gold);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-size: 13px;
+}
+
+.minister-question-box input:focus {
+    outline: none;
+    border-color: var(--accent-blue);
+}
+
+.minister-question-box button {
+    padding: 10px 16px;
+    background: var(--accent-blue);
+    border: none;
+    border-radius: 6px;
+    color: white;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.minister-question-box button:hover {
+    background: #2980b9;
+}
+
+.dialogue-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 15px;
+}
+
+.dialogue-btn {
+    flex: 1;
+    padding: 10px;
+    font-size: 12px;
+    background: var(--bg-hover);
+    color: var(--text-secondary);
+    border: 1px solid var(--border-gold);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.dialogue-btn:hover {
+    background: var(--accent-gold);
+    color: var(--bg-deep);
+}
+
+.adopt-btn {
+    background: var(--accent-gold) !important;
+    color: var(--bg-deep) !important;
+    font-weight: bold;
+}
+
+.adopt-btn:disabled {
+    background: var(--bg-card) !important;
+    color: var(--text-dim) !important;
+    cursor: not-allowed;
+}
+
+.back-btn {
+    background: var(--bg-card) !important;
+}
+
+/* 大臣操作按钮 */
+.minister-actions {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.minister-action-btn {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-weight: bold;
+    transition: all 0.2s;
+}
+
+.promote-btn {
+    background: linear-gradient(135deg, #4a6a3a, #6a9a4a);
+    color: white;
+}
+
+.promote-btn:hover {
+    background: linear-gradient(135deg, #5a8a4a, #7aaa5a);
+}
+
+.execute-btn {
+    background: linear-gradient(135deg, #6a3a3a, #9a4a4a);
+    color: white;
+}
+
+.execute-btn:hover {
+    background: linear-gradient(135deg, #8a4a4a, #aa5a5a);
+}
+
+/* 叛变事件面板 */
+.betrayal-panel {
+    background: var(--bg-card);
+    border: 2px solid var(--accent-red);
+    border-radius: 12px;
+    padding: 20px;
+    text-align: center;
+}
+
+.betrayal-header {
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--accent-red);
+    margin-bottom: 15px;
+}
+
+.betrayal-narrative {
+    font-size: 14px;
+    line-height: 1.8;
+    padding: 15px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 8px;
+    margin-bottom: 15px;
+}
+
+.betrayal-info {
+    font-size: 14px;
+    color: var(--accent-gold);
+    margin-bottom: 15px;
+}
+
+.betrayal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.betrayal-btn {
+    padding: 12px;
+    font-size: 14px;
+    background: var(--bg-hover);
+    color: var(--text-primary);
+    border: 1px solid var(--border-gold);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.betrayal-btn:hover {
+    background: var(--accent-gold);
+    color: var(--bg-deep);
+}
+
+/* 外交列表 */
+#diplomacy-tab-content {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.city-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-gold);
+    border-radius: 8px;
+    padding: 15px;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-bottom: 15px;
+}
+
+.city-card:hover { border-color: var(--accent-blue); }
+
+.city-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.city-name {
+    font-size: 16px;
+    font-weight: bold;
+}
+
+.city-attitude {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 3px;
+    color: white;
+}
+
+.city-attitude.hostile { background: var(--accent-red); }
+.city-attitude.neutral { background: var(--accent-gold); }
+.city-attitude.friendly { background: var(--accent-green); }
+
+.city-info {
+    font-size: 11px;
+    color: var(--text-secondary);
+}
+
+/* 外交系统样式 */
+.diplomacy-empty {
+    text-align: center;
+    padding: 40px;
+    color: var(--text-secondary);
+}
+
+/* 城邦卡片头部 - 带头像 */
+.city-card-header {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 12px;
+}
+
+.city-card-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background-size: cover;
+    background-position: center;
+    border: 3px solid var(--border-gold);
+    flex-shrink: 0;
+}
+
+.city-card-info {
+    flex: 1;
+}
+
+.city-card-info .city-name {
+    font-size: 18px;
+    color: var(--accent-gold);
+    margin-bottom: 5px;
+}
+
+.city-leader, .city-strength {
+    font-size: 13px;
+    color: var(--text-secondary);
+    margin-top: 3px;
+}
+
+/* 城邦响应区域 */
+.city-response-area {
+    max-height: 200px;
+    overflow-y: auto;
+    margin-top: 12px;
+    padding: 10px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 6px;
+}
+
+.city-history-item {
+    font-size: 13px;
+    padding: 8px 10px;
+    margin-bottom: 8px;
+    border-radius: 4px;
+    line-height: 1.6;
+}
+
+.city-history-item.player-offer {
+    background: rgba(52, 152, 219, 0.2);
+    border-left: 3px solid #3498db;
+    color: #aed6f1;
+}
+
+.city-history-item.leader-reply {
+    background: rgba(230, 126, 34, 0.2);
+    border-left: 3px solid #e67e22;
+    color: #fce4d6;
+}
+
+.city-loading {
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 10px;
+}
+
+/* 城邦提议输入框 */
+.city-offer-box {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+
+.city-offer-input {
+    flex: 1;
+    padding: 10px 12px;
+    background: var(--bg-dark);
+    border: 1px solid var(--border-gold);
+    border-radius: 6px;
+    color: var(--text-primary);
+    font-size: 13px;
+}
+
+.city-offer-input:focus {
+    outline: none;
+    border-color: var(--accent-blue);
+}
+
+.city-offer-btn {
+    padding: 10px 16px;
+    background: var(--accent-blue);
+    border: none;
+    border-radius: 6px;
+    color: white;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.city-offer-btn:hover {
+    background: #2980b9;
+}
+
+.city-result-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 10px;
+    justify-content: center;
+}
+
+.city-attitude-tag {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    color: white;
+}
+
+.city-attitude-tag.hostile { background: #e74c3c; }
+.city-attitude-tag.neutral-bad { background: #e67e22; }
+.city-attitude-tag.neutral { background: #f39c12; }
+.city-attitude-tag.neutral-good { background: #27ae60; }
+.city-attitude-tag.friendly { background: #2ecc71; }
+
+.city-details {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 10px;
+}
+
+.city-cooldown {
+    color: #e74c3c;
+    font-size: 11px;
+    margin-top: 4px;
+}
+
+.city-actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.city-action-btn {
+    padding: 6px 8px;
+    background: var(--bg-dark);
+    border: 1px solid var(--border-gold);
+    border-radius: 4px;
+    color: var(--text-primary);
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.city-action-btn:hover {
+    background: var(--accent-blue);
+    border-color: var(--accent-blue);
+}
+
+.diplomacy-result-inline {
+    background: var(--bg-dark);
+    border: 1px solid var(--border-gold);
+    border-radius: 6px;
+    padding: 12px;
+    margin-top: 10px;
+}
+
+.diplomacy-loading {
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 8px;
+}
+
+.diplomacy-response-text {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-primary);
+    min-height: 40px;
+}
+
+.diplomacy-actions {
+    margin-top: 10px;
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+}
+
+.diplomacy-failed {
+    text-align: center;
+    color: #e74c3c;
+    font-size: 13px;
+    padding: 8px;
+}
+
+.diplomacy-btn {
+    width: 100%;
+    padding: 8px;
+    background: var(--accent-blue);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.diplomacy-btn:hover:not([disabled]) {
+    background: #2980b9;
+}
+
+.diplomacy-btn[disabled] {
+    background: #7f8c8d;
+    cursor: not-allowed;
+}
+
+.diplomacy-back {
+    margin-bottom: 10px;
+}
+
+.diplomacy-back .back-btn {
+    background: transparent;
+    border: 1px solid var(--border-gold);
+    color: var(--text-primary);
+    padding: 6px 12px;
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+.city-detail-panel {
+    background: var(--bg-card);
+    border: 1px solid var(--border-gold);
+    border-radius: 8px;
+    padding: 15px;
+}
+
+.city-detail-header {
+    text-align: center;
+    margin-bottom: 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border-gold);
+}
+
+.city-name-large {
+    font-size: 18px;
+    font-weight: bold;
+    color: var(--accent-gold);
+    display: block;
+    margin-bottom: 5px;
+}
+
+.city-leader, .city-personality {
+    font-size: 12px;
+    color: var(--text-secondary);
+    display: block;
+    margin-top: 3px;
+}
+
+.diplomacy-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+}
+
+.dip-option-btn {
+    background: var(--bg-dark);
+    border: 1px solid var(--border-gold);
+    border-radius: 6px;
+    padding: 12px 8px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.2s;
+}
+
+.dip-option-btn:hover {
+    background: var(--bg-card);
+    border-color: var(--accent-blue);
+}
+
+.dip-option-icon {
+    font-size: 24px;
+}
+
+.dip-option-name {
+    font-size: 13px;
+    color: var(--text-primary);
+    font-weight: bold;
+}
+
+.dip-option-desc {
+    font-size: 10px;
+    color: var(--text-secondary);
+}
+
+#diplomacy-result {
+    margin-top: 15px;
+    padding: 12px;
+    background: var(--bg-dark);
+    border-radius: 6px;
+    min-height: 60px;
+}
+
+.diplomacy-loading {
+    text-align: center;
+    color: var(--text-secondary);
+    padding: 10px;
+}
+
+.diplomacy-response {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-primary);
+}
+
+.diplomacy-response-actions {
+    margin-top: 12px;
+    display: flex;
+    gap: 10px;
+    justify-content: center;
+}
+
+.dip-confirm-btn {
+    padding: 8px 20px;
+    background: var(--accent-green);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.dip-confirm-btn:hover {
+    background: #27ae60;
+}
+
+.dip-reject-btn {
+    padding: 8px 20px;
+    background: var(--accent-red);
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+.dip-reject-btn:hover {
+    background: #c0392b;
+}
+
+.diplomacy-failed {
+    text-align: center;
+    color: var(--accent-red);
+    font-size: 14px;
+    padding: 10px;
+}
+
+.diplomacy-end {
+    text-align: center;
+    color: var(--text-secondary);
+    font-size: 12px;
+    padding: 8px;
+    margin-top: 10px;
+    border-top: 1px solid var(--border-gold);
+}
+
+/* 底部 - 已移除，信息合并到顶部 */
+
+.status-text {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.end-turn-btn {
+    padding: 14px 45px;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 15px;
+    background: linear-gradient(180deg, var(--accent-gold) 0%, #a88a3c 100%);
+    color: var(--bg-deep);
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.4);
+    margin-top: auto;
+    width: 100%;
+}
+
+.end-turn-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(201, 168, 76,);
+}
+
+/*  0.4格子建造菜单（浮层） */
+.tile-build-menu {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 380px;
+    max-height: 70vh;
+    background: var(--bg-main);
+    border: 2px solid var(--accent-gold);
+    border-radius: 12px;
+    z-index: 300;
+    display: none;
+    flex-direction: column;
+    overflow-y: auto;
+    box-shadow: 0 10px 50px rgba(0,0,0,0.8);
+}
+
+.tile-build-menu.visible {
+    display: flex;
+}
+
+.tile-build-title {
+    padding: 16px;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 18px;
+    color: var(--accent-gold);
+    text-align: center;
+    border-bottom: 1px solid var(--border-gold);
+    background: var(--bg-panel);
+}
+
+.tile-build-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border-bottom: 1px solid rgba(201, 168, 76, 0.1);
+}
+
+.tile-build-option:hover:not(.disabled) {
+    background: var(--bg-hover);
+}
+
+.tile-build-option.disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.tile-build-thumb {
+    width: 50px;
+    height: 50px;
+    border-radius: 6px;
+    background-size: cover;
+    background-position: center;
+    flex-shrink: 0;
+}
+
+.tile-build-info {
+    flex: 1;
+}
+
+.tile-build-name {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 14px;
+    font-weight: bold;
+    color: var(--text-primary);
+}
+
+.tile-build-cost {
+    font-size: 11px;
+    color: var(--accent-gold);
+    margin-top: 2px;
+}
+
+.tile-build-output {
+    font-size: 11px;
+    color: var(--accent-green);
+}
+
+.tile-build-insufficient {
+    font-size: 10px;
+    color: var(--accent-red);
+    margin-top: 2px;
+}
+
+.tile-build-cancel {
+    padding: 14px;
+    text-align: center;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-top: 1px solid var(--border-gold);
+    background: var(--bg-panel);
+    transition: all 0.2s;
+}
+
+.tile-build-cancel:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+/* 建筑详情面板 */
+.building-detail-panel {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 320px;
+    background: var(--bg-main);
+    border: 2px solid var(--accent-gold);
+    border-radius: 12px;
+    z-index: 300;
+    display: none;
+    box-shadow: 0 10px 50px rgba(0,0,0,0.8);
+    pointer-events: auto;
+}
+
+.building-detail-panel.visible {
+    display: block;
+    pointer-events: auto;
+}
+
+.building-detail-content {
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+}
+
+.building-detail-image {
+    width: 180px;
+    height: 180px;
+    border-radius: 8px;
+    background-size: cover;
+    background-position: center;
+    border: 2px solid var(--border-gold);
+}
+
+.building-detail-name {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 20px;
+    font-weight: bold;
+    color: var(--accent-gold);
+}
+
+.building-detail-level {
+    font-size: 14px;
+    color: var(--text-secondary);
+    margin-top: -8px;
+}
+
+.building-detail-production, .building-detail-upgrade, .building-detail-demolish {
+    width: 100%;
+    background: var(--bg-card);
+    border-radius: 8px;
+    padding: 12px;
+}
+
+.building-detail-section-title {
+    font-size: 12px;
+    color: var(--accent-gold);
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--border-gold);
+    padding-bottom: 4px;
+}
+
+.building-detail-production div {
+    font-size: 12px;
+    color: var(--text-primary);
+    margin: 4px 0;
+}
+
+.building-detail-terrain {
+    font-size: 11px;
+    color: var(--accent-green);
+    margin-top: 6px;
+}
+
+.building-detail-cost {
+    font-size: 11px;
+    color: var(--accent-gold);
+    margin-bottom: 4px;
+}
+
+.building-detail-next {
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+}
+
+.building-detail-upgrade-btn, .building-detail-demolish-btn {
+    width: 100%;
+    padding: 8px;
+    font-family: 'Noto Sans SC', sans-serif;
+    font-size: 13px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.building-detail-upgrade-btn {
+    background: var(--accent-gold);
+    color: var(--bg-deep);
+}
+
+.building-detail-upgrade-btn:hover:not(.disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(201, 168, 76, 0.4);
+}
+
+.building-detail-upgrade-btn.disabled {
+    background: var(--bg-card);
+    color: var(--text-dim);
+    cursor: not-allowed;
+}
+
+.building-detail-demolish-btn {
+    background: var(--accent-red);
+    color: #fff;
+    margin-top: 8px;
+}
+
+.building-detail-demolish-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(184, 74, 60, 0.4);
+}
+
+.building-detail-recover {
+    font-size: 11px;
+    color: var(--text-dim);
+}
+
+.building-detail-close {
+    width: 100%;
+    padding: 10px;
+    text-align: center;
+    color: var(--text-secondary);
+    cursor: pointer;
+    border-top: 1px solid var(--border-gold);
+    margin-top: 8px;
+    transition: all 0.2s;
+}
+
+.building-detail-close:hover {
+    background: var(--bg-hover);
+    color: var(--text-primary);
+}
+
+/* 回合过渡 */
+#round-transition {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.7);
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    z-index: 500;
+}
+
+#round-transition.visible { display: flex; }
+
+.round-text {
+    font-family: 'Cinzel', serif;
+    font-size: 72px;
+    color: var(--accent-gold);
+    animation: roundPulse 1s ease-out;
+}
+
+@keyframes roundPulse {
+    0% { transform: scale(0.5); opacity: 0; }
+    50% { transform: scale(1.1); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+.season-text {
+    font-size: 20px;
+    color: var(--text-secondary);
+    margin-top: 15px;
+}
+
+/* 回合结算面板 */
+#turn-settlement {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 400px;
+    background: var(--bg-main);
+    border: 2px solid var(--accent-gold);
+    border-radius: 12px;
+    padding: 25px;
+    z-index: 600;
+    display: none;
+}
+
+#turn-settlement.visible { display: block; }
+
+.settlement-title {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 18px;
+    color: var(--accent-gold);
+    text-align: center;
+    margin-bottom: 20px;
+}
+
+.settlement-line {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border-gold);
+}
+
+.settlement-line .positive { color: var(--accent-green); }
+.settlement-line .negative { color: var(--accent-red); }
+
+.settlement-continue {
+    width: 100%;
+    margin-top: 20px;
+    padding: 12px;
+    background: var(--accent-gold);
+    color: var(--bg-deep);
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+/* 建造面板 */
+#build-panel {
+    position: fixed;
+    top: 0; right: -420px;
+    width: 400px;
+    height: 100%;
+    background: var(--bg-main);
+    border-left: 2px solid var(--accent-gold);
+    z-index: 200;
+    transition: right 0.3s;
+    display: flex;
+    flex-direction: column;
+}
+
+#build-panel.visible { right: 0; }
+
+.build-panel-header {
+    padding: 18px;
+    font-family: 'Noto Serif SC', serif;
+    font-size: 16px;
+    color: var(--accent-gold);
+    border-bottom: 1px solid var(--border-gold);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    color: var(--text-secondary);
+    font-size: 22px;
+    cursor: pointer;
+}
+
+.close-btn:hover { color: var(--text-primary); }
+
+#build-list {
+    flex: 1;
+    overflow-y: auto;
+    padding: 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.build-option {
+    background: var(--bg-card);
+    border: 1px solid var(--border-gold);
+    border-radius: 8px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.build-option:hover:not(.disabled) {
+    border-color: var(--accent-gold);
+    transform: translateY(-2px);
+}
+
+.build-option.disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.build-option-thumb {
+    width: 50px;
+    height: 50px;
+    border-radius: 8px;
+    background-size: cover;
+    background-position: center;
+    flex-shrink: 0;
+}
+
+.build-option-info {
+    flex: 1;
+}
+
+.build-option-name {
+    font-family: 'Noto Serif SC', serif;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 4px;
+}
+
+.build-option-desc {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-bottom: 8px;
+}
+
+.build-option-cost {
+    font-size: 11px;
+    color: var(--accent-gold);
+}
+
+.build-option-output {
+    font-size: 11px;
+    color: var(--accent-green);
+    margin-top: 4px;
+}
+
+.build-option-locked {
+    font-size: 11px;
+    color: var(--accent-red);
+    margin-top: 4px;
+}
+
+/* 外交面板 */
+#diplomacy-panel {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.8);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 300;
+}
+
+#diplomacy-panel.visible { display: flex; }
+
+.diplomacy-content {
+    width: 480px;
+    max-width: 90%;
+    background: var(--bg-main);
+    border: 2px solid var(--accent-blue);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.diplomacy-header {
+    padding: 18px;
+    background: var(--bg-panel);
+    font-family: 'Noto Serif SC', serif;
+    font-size: 16px;
+    color: var(--accent-blue);
+    text-align: center;
+}
+
+.diplomacy-actions {
+    padding: 15px;
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.diplomacy-btn {
+    flex: 1;
+    min-width: 100px;
+    padding: 12px;
+    background: var(--bg-card);
+    color: var(--text-primary);
+    border: 1px solid var(--border-gold);
+    border-radius: 6px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.diplomacy-btn:hover { background: var(--accent-blue); }
+
+/* 氛围文字 */
+.ambience-text {
+    font-style: italic;
+    color: var(--text-dim);
+    text-align: center;
+    padding: 40px;
+    line-height: 2;
+}
+
+/* 滚动条 */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-deep); }
+::-webkit-scrollbar-thumb { background: var(--border-gold); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--accent-gold); }

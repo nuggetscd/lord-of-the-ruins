@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>废墟之主 - Lord of the Ruins</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&family=Noto+Sans+SC:wght@300;400;700&family=Cinzel:wght@400;700&family=Source+Code+Pro:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-background"></div>
+    <div class="vignette"></div>
+
+    <!-- 开场画面 -->
+    <div id="start-screen">
+        <h1 class="title-chinese">废墟之主</h1>
+        <p class="title-english">LORD OF THE RUINS</p>
+        <div class="start-buttons">
+            <button class="start-btn" id="new-game-btn">开始新游戏</button>
+            <button class="start-btn" id="continue-btn">继续上次</button>
+        </div>
+    </div>
+
+    <!-- 开场叙述 -->
+    <div id="intro-screen">
+        <div class="intro-text" id="intro-text"></div>
+        <button class="intro-start-btn" id="intro-start-btn">开 始</button>
+    </div>
+
+    <!-- 主游戏界面 -->
+    <div id="game-container">
+        <!-- 合并的顶栏 -->
+        <div id="top-bar">
+            <div class="game-title">
+                <h1>废墟之主</h1>
+                <span class="round-display" id="round-display">ROUND 1</span>
+            </div>
+            <div class="resources-compact">
+                <span class="res-item">🌾 食物<span id="food-value">50</span><span class="res-tooltip">食物 - 维持人口生存，每人每回合消耗1食物，食物不足人口会减少</span></span>
+                <span class="res-item">🪵 木材<span id="wood-value">30</span><span class="res-tooltip">木材 - 建造和升级建筑的基础材料</span></span>
+                <span class="res-item">🪨 石料<span id="stone-value">0</span><span class="res-tooltip">石料 - 建造高级建筑所需，采石场产出</span></span>
+                <span class="res-item">🪙 金币<span id="gold-value">20</span><span class="res-tooltip">金币 - 贸易、招募，外交的货币</span></span>
+                <span class="res-item">👥 人口<span id="pop-value">10/20</span><span class="res-tooltip">人口 - 城邦的核心，建住宅增加上限，人口越多解锁越多建筑</span></span>
+                <span class="res-item">❤️ 民心<span id="morale-value">50</span><span class="res-tooltip">民心 - 民众满意度，低于30会发生叛乱</span></span>
+                <span class="res-item">⚖️ 稳定<span id="stability-value">80</span><span class="res-tooltip">稳定 - 城邦秩序，低于20可能触发内乱</span></span>
+                <span class="res-item">⭐ 声望<span id="prestige-value">10</span><span class="res-tooltip">声望 - 在废土世界的影响力，声望高可以威慑敌人、吸引流民</span></span>
+            </div>
+            <div class="top-actions">
+                <button class="action-btn" id="music-btn">🔊</button>
+                <button class="action-btn" id="test-btn">测试模式</button>
+                <button class="action-btn" id="save-btn">存档</button>
+                <button class="action-btn" id="load-btn">读档</button>
+            </div>
+        </div>
+
+        <!-- 主区域 -->
+        <div id="main-area">
+            <!-- 左侧地图 60% -->
+            <div id="map-panel">
+                <div class="map-container">
+                    <div id="game-map"></div>
+                </div>
+            </div>
+
+            <!-- 右侧面板 40% -->
+            <div id="right-panel">
+                <!-- Tab页 -->
+                <div id="panel-tabs">
+                    <button class="tab-btn active" data-tab="events" id="tab-btn-events">事件</button>
+                    <button class="tab-btn" data-tab="buildings" id="tab-btn-buildings">建筑</button>
+                    <button class="tab-btn locked" data-tab="ministers" id="tab-btn-ministers">大臣</button>
+                    <button class="tab-btn" data-tab="wiseman" id="tab-btn-wiseman">智者</button>
+                    <button class="tab-btn" data-tab="diplomacy" id="tab-btn-diplomacy">外交</button>
+                </div>
+
+                <!-- 事件Tab -->
+                <div id="events-tab" class="tab-content active">
+                    <div class="event-content" id="event-content">
+                        <div class="ambience-text">废土上的风沙呼啸，你的城邦在寂静中生长……</div>
+                    </div>
+                </div>
+
+                <!-- 建筑Tab -->
+                <div id="buildings-tab" class="tab-content">
+                    <div id="building-tab-content"></div>
+                </div>
+
+                <!-- 大臣Tab -->
+                <div id="ministers-tab" class="tab-content">
+                    <div id="minister-tab-content"></div>
+                </div>
+
+                <!-- 智者Tab -->
+                <div id="wiseman-tab" class="tab-content">
+                    <div class="wiseman-panel">
+                        <div class="wiseman-header">
+                            <div class="wiseman-avatar" style="background-image: url('assets/sage.jpg')"></div>
+                            <div class="wiseman-name">废土智者</div>
+                        </div>
+                        <div class="ai-advisor-messages" id="ai-advisor-messages"></div>
+                        <div class="ai-advisor-input">
+                            <input type="text" id="ai-advisor-input" placeholder="向废土智者提问...">
+                            <button id="ai-advisor-send">发送</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 外交Tab -->
+                <div id="diplomacy-tab" class="tab-content">
+                    <div id="diplomacy-tab-content"></div>
+                </div>
+
+                <!-- 结束回合按钮 -->
+                <button class="end-turn-btn" id="end-turn-btn">结 束 回 合</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 回合过渡 -->
+    <div id="round-transition">
+        <div class="round-text" id="round-number">ROUND 1</div>
+        <div class="season-text" id="season-text">春季</div>
+    </div>
+
+    <!-- 回合结算 -->
+    <div id="turn-settlement"></div>
+
+    <!-- 建造面板 -->
+    <div id="build-panel">
+        <div class="build-panel-header">
+            <span>选择建筑</span>
+            <button class="close-btn" id="close-build">&times;</button>
+        </div>
+        <div id="build-list"></div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>
